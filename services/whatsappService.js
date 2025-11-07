@@ -1,4 +1,3 @@
-const { default: makeWASocket, disconnect, useMultiFileAuthState, delay, fetchLatestBaileysVersion, generateWAMessage, generateWAMessageFromContent } = require('@whiskeysockets/baileys');
 const fs = require('fs').promises;
 const path = require('path');
 const qrcode = require('qrcode-terminal');
@@ -6,6 +5,20 @@ const logger = require('../utils/logger');
 const databaseService = require('./databaseService');
 const aiService = require('./aiService');
 const filtersService = require('./filtersService');
+
+let makeWASocket, DisconnectReason, useMultiFileAuthState, delay, fetchLatestBaileysVersion, generateWAMessage, generateWAMessageFromContent;
+
+
+(async () => {
+  const baileys = await import('@whiskeysockets/baileys');
+  makeWASocket = baileys.default;
+  DisconnectReason = baileys.DisconnectReason;
+  useMultiFileAuthState = baileys.useMultiFileAuthState;
+  delay = baileys.delay;
+  fetchLatestBaileysVersion = baileys.fetchLatestBaileysVersion;
+  generateWAMessage = baileys.generateWAMessage;
+  generateWAMessageFromContent = baileys.generateWAMessageFromContent;
+})();
 
 class WhatsAppService {
   constructor() {
@@ -15,7 +28,6 @@ class WhatsAppService {
     this.messageQueue = [];
     this.processingQueue = false;
   }
-
   async initialize() {
     try {
       const sessionsPath = process.env.WHATSAPP_SESSION_PATH || './whatsapp-sessions';
@@ -665,3 +677,4 @@ class WhatsAppService {
 }
 
 module.exports = new WhatsAppService();
+

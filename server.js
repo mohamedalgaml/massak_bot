@@ -11,8 +11,18 @@ const rateLimit = require('express-rate-limit');
 const flash = require('express-flash');
 const passport = require('passport');
 const csrf = require('csurf');
-require('dotenv').config();
+const dotenv = require('dotenv');
+const { fileURLToPath } = require('url');
+const { dirname } = require('path');
+const { createServer } = require('http');
+const socketIO = require('socket.io');
 
+dotenv.config();
+
+//const __filename = fileURLToPath(require.main.filename);
+//const __dirname = path.dirname(__filename);
+
+// استيراد المسارات
 const authRoutes = require('./routes/auth');
 const dashboardRoutes = require('./routes/dashboard');
 const adsRoutes = require('./routes/ads');
@@ -29,7 +39,6 @@ const settingsRoutes = require('./routes/settings');
 const statisticsRoutes = require('./routes/statistics');
 const notificationsRoutes = require('./routes/notifications');
 const backupRoutes = require('./routes/backup');
-
 const databaseService = require('./services/databaseService');
 const redisService = require('./services/redisService');
 const whatsappService = require('./services/whatsappService');

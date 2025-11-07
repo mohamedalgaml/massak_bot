@@ -13,10 +13,10 @@ async function setupDatabase() {
   });
 
   try {
-    console.log('🔄 بدء إعداد قاعدة البيانات...');
+    console.log(' بدء إعداد قاعدة البيانات...');
 
     await pool.query('SELECT NOW()');
-    console.log('✅ تم الاتصال بقاعدة البيانات');
+    console.log(' تم الاتصال بقاعدة البيانات');
 
     const dbName = process.env.DB_NAME || 'realestate_automation';
     
@@ -26,11 +26,11 @@ async function setupDatabase() {
     );
 
     if (checkDb.rowCount === 0) {
-      console.log(`📁 إنشاء قاعدة البيانات: ${dbName}`);
+      console.log(` إنشاء قاعدة البيانات: ${dbName}`);
       await pool.query(`CREATE DATABASE ${dbName}`);
-      console.log('✅ تم إنشاء قاعدة البيانات');
+      console.log(' تم إنشاء قاعدة البيانات');
     } else {
-      console.log(`📂 قاعدة البيانات موجودة: ${dbName}`);
+      console.log(` قاعدة البيانات موجودة: ${dbName}`);
     }
 
     await pool.end();
@@ -43,13 +43,13 @@ async function setupDatabase() {
       password: process.env.DB_PASSWORD,
     });
 
-    console.log('📖 قراءة مخطط قاعدة البيانات...');
+    console.log(' قراءة مخطط قاعدة البيانات...');
     const schemaPath = path.join(__dirname, '..', 'database', 'schema.sql');
     const schema = await fs.readFile(schemaPath, 'utf8');
 
-    console.log('🔨 تطبيق مخطط قاعدة البيانات...');
+    console.log(' تطبيق مخطط قاعدة البيانات...');
     await dbPool.query(schema);
-    console.log('✅ تم تطبيق مخطط قاعدة البيانات');
+    console.log(' تم تطبيق مخطط قاعدة البيانات');
 
     const checkTables = await dbPool.query(`
       SELECT table_name 
@@ -58,16 +58,16 @@ async function setupDatabase() {
       ORDER BY table_name
     `);
 
-    console.log('📋 الجداول المنشأة:');
+    console.log(' الجداول المنشأة:');
     checkTables.rows.forEach(row => {
       console.log(`   • ${row.table_name}`);
     });
 
     await dbPool.end();
-    console.log('🎉 تم إعداد قاعدة البيانات بنجاح!');
+    console.log(' تم إعداد قاعدة البيانات بنجاح!');
 
   } catch (error) {
-    console.error('❌ خطأ في إعداد قاعدة البيانات:', error.message);
+    console.error(' خطأ في إعداد قاعدة البيانات:', error.message);
     process.exit(1);
   }
 }

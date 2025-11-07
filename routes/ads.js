@@ -11,10 +11,10 @@ router.get('/', [
   query('page').optional().isInt({ min: 1 }).withMessage('رقم الصفحة يجب أن يكون أكبر من 0'),
   query('limit').optional().isInt({ min: 1, max: 100 }).withMessage('الحد يجب أن يكون بين 1 و 100'),
   query('status').optional().isIn(['active', 'pending', 'rejected', 'published', 'all']).withMessage('حالة غير صحيحة'),
-  query('category').optional().trim().withMessage('الفئة يجب أن تكون نص'),
-  query('property_type').optional().trim().withMessage('نوع العقار يجب أن يكون نص'),
-  query('location_city').optional().trim().withMessage('المدينة يجب أن تكون نص'),
-  query('search').optional().trim().withMessage('البحث يجب أن يكون نص'),
+  query('category').optional().isString().withMessage('الفئة يجب أن تكون نص'),
+  query('property_type').optional().isString().withMessage('نوع العقار يجب أن يكون نص'),
+  query('location_city').optional().isString().withMessage('المدينة يجب أن تكون نص'),
+  query('search').optional().isString().withMessage('البحث يجب أن يكون نص'),
   query('date_from').optional().isISO8601().withMessage('تاريخ البداية غير صحيح'),
   query('date_to').optional().isISO8601().withMessage('تاريخ النهاية غير صحيح'),
   query('min_price').optional().isNumeric().withMessage('السعر الأدنى يجب أن يكون رقم'),
@@ -105,13 +105,13 @@ router.get('/:id', async (req, res) => {
 
 router.post('/', [
   body('source_id').isUUID().withMessage('معرف المصدر غير صحيح'),
-  body('text_original').trim().isLength({ min: 10 }).withMessage('النص الأصلي مطلوب ويجب أن يكون 10 أحرف على الأقل'),
-  body('category').optional().trim().withMessage('الفئة يجب أن تكون نص'),
-  body('property_type').optional().trim().withMessage('نوع العقار يجب أن يكون نص'),
+  body('text_original').trim().isLength({ min: 10, max: 5000 }).withMessage('النص الأصلي مطلوب ويجب أن يكون 10 أحرف على الأقل'),
+  body('category').optional().isString().withMessage('الفئة يجب أن تكون نص'),
+  body('property_type').optional().isString().withMessage('نوع العقار يجب أن يكون نص'),
   body('listing_type').optional().isIn(['sale', 'rent']).withMessage('نوع العرض يجب أن يكون sale أو rent'),
   body('price_min').optional().isNumeric().withMessage('السعر الأدنى يجب أن يكون رقم'),
   body('price_max').optional().isNumeric().withMessage('السعر الأعلى يجب أن يكون رقم'),
-  body('location_city').optional().trim().withMessage('المدينة يجب أن تكون نص'),
+  body('location_city').optional().isString().withMessage('المدينة يجب أن تكون نص'),
   body('contact_phone').optional().matches(/^[\+]?[0-9\s\-\(\)]+$/).withMessage('رقم الهاتف غير صحيح')
 ], async (req, res) => {
   try {
@@ -202,12 +202,12 @@ router.post('/', [
 });
 
 router.put('/:id', [
-  body('category').optional().trim().withMessage('الفئة يجب أن تكون نص'),
-  body('property_type').optional().trim().withMessage('نوع العقار يجب أن يكون نص'),
-  body('text_original').optional().trim().isLength({ min: 10 }).withMessage('النص الأصلي يجب أن يكون 10 أحرف على الأقل'),
+  body('category').optional().isString().withMessage('الفئة يجب أن تكون نص'),
+  body('property_type').optional().isString().withMessage('نوع العقار يجب أن يكون نص'),
+  body('text_original').optional().trim().isLength({ min: 10, max: 5000 }).withMessage('النص الأصلي يجب أن يكون 10 أحرف على الأقل'),
   body('price_min').optional().isNumeric().withMessage('السعر الأدنى يجب أن يكون رقم'),
   body('price_max').optional().isNumeric().withMessage('السعر الأعلى يجب أن يكون رقم'),
-  body('location_city').optional().trim().withMessage('المدينة يجب أن تكون نص'),
+  body('location_city').optional().isString().withMessage('المدينة يجب أن تكون نص'),
   body('contact_phone').optional().matches(/^[\+]?[0-9\s\-\(\)]+$/).withMessage('رقم الهاتف غير صحيح')
 ], async (req, res) => {
   try {
@@ -281,7 +281,7 @@ router.put('/:id', [
 
 router.patch('/:id/status', [
   body('status').isIn(['active', 'pending', 'rejected', 'published', 'archived']).withMessage('حالة غير صحيحة'),
-  body('moderation_notes').optional().trim().withMessage('ملاحظات المراجعة يجب أن تكون نص')
+  body('moderation_notes').optional().isString().withMessage('ملاحظات المراجعة يجب أن تكون نص')
 ], async (req, res) => {
   try {
     const errors = validationResult(req);
@@ -364,7 +364,7 @@ router.post('/bulk-action', [
   body('action').isIn(['approve', 'reject', 'archive', 'delete']).withMessage('عملية غير صحيحة'),
   body('ids').isArray({ min: 1 }).withMessage('معرفات الإعلانات مطلوبة'),
   body('ids.*').isUUID().withMessage('معرف الإعلان غير صحيح'),
-  body('notes').optional().trim().withMessage('الملاحظات يجب أن تكون نص')
+  body('notes').optional().isString().withMessage('الملاحظات يجب أن تكون نص')
 ], async (req, res) => {
   try {
     const errors = validationResult(req);
