@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إنشاء حساب جديد - نظام أتمتة الإعلانات العقارية</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .register-container {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 50px 0;
+        }
+        
+        .register-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            max-width: 500px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        .register-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .register-body {
+            padding: 30px;
+        }
+        
+        .form-floating {
+            margin-bottom: 20px;
+        }
+        
+        .form-floating input,
+        .form-floating select {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .form-floating input:focus,
+        .form-floating select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        
+        .btn-register {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            font-weight: 600;
+            width: 100%;
+        }
+        
+        .btn-register:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .register-footer {
+            text-align: center;
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+        }
+        
+        .alert {
+            border-radius: 10px;
+            border: none;
+        }
+        
+        .form-check {
+            padding-right: 1.5em;
+        }
+        
+        .form-check-input {
+            margin-right: -1.5em;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="register-card">
+            <div class="register-header">
+                <i class="fas fa-user-plus fa-3x mb-3"></i>
+                <h2 class="mb-2">إنشاء حساب جديد</h2>
+                <p class="mb-0 opacity-75">انضم إلى نظام أتمتة الإعلانات العقارية</p>
+            </div>
+            
+            <div class="register-body">
+                <div id="alertContainer"></div>
+                
+                <form id="registerForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <input type="text" class="form-control" id="firstName" name="firstName" placeholder="الاسم الأول" required>
+                                <label for="firstName">
+                                    <i class="fas fa-user me-2"></i>
+                                    الاسم الأول
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <input type="text" class="form-control" id="lastName" name="lastName" placeholder="الاسم الأخير" required>
+                                <label for="lastName">
+                                    <i class="fas fa-user me-2"></i>
+                                    الاسم الأخير
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-floating">
+                        <input type="text" class="form-control" id="username" name="username" placeholder="اسم المستخدم" required>
+                        <label for="username">
+                            <i class="fas fa-at me-2"></i>
+                            اسم المستخدم
+                        </label>
+                        <small class="form-text text-muted">سيتم استخدام هذا للدخول إلى النظام</small>
+                    </div>
+                    
+                    <div class="form-floating">
+                        <input type="email" class="form-control" id="email" name="email" placeholder="البريد الإلكتروني" required>
+                        <label for="email">
+                            <i class="fas fa-envelope me-2"></i>
+                            البريد الإلكتروني
+                        </label>
+                    </div>
+                    
+                    <div class="form-floating">
+                        <input type="tel" class="form-control" id="phone" name="phone" placeholder="رقم الهاتف">
+                        <label for="phone">
+                            <i class="fas fa-phone me-2"></i>
+                            رقم الهاتف (اختياري)
+                        </label>
+                    </div>
+                    
+                    <div class="form-floating">
+                        <select class="form-select" id="role" name="role" required>
+                            <option value="">اختر نوع الحساب</option>
+                            <option value="admin">مدير النظام</option>
+                            <option value="agent">وكيل عقاري</option>
+                            <option value="user">مستخدم عادي</option>
+                        </select>
+                        <label for="role">
+                            <i class="fas fa-user-tag me-2"></i>
+                            نوع الحساب
+                        </label>
+                    </div>
+                    
+                    <div class="form-floating">
+                        <input type="password" class="form-control" id="password" name="password" placeholder="كلمة المرور" required>
+                        <label for="password">
+                            <i class="fas fa-lock me-2"></i>
+                            كلمة المرور
+                        </label>
+                        <small class="form-text text-muted">يجب أن تحتوي على 6 أحرف على الأقل</small>
+                    </div>
+                    
+                    <div class="form-floating">
+                        <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" placeholder="تأكيد كلمة المرور" required>
+                        <label for="confirmPassword">
+                            <i class="fas fa-lock me-2"></i>
+                            تأكيد كلمة المرور
+                        </label>
+                    </div>
+                    
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="terms" name="terms" required>
+                        <label class="form-check-label" for="terms">
+                            أوافق على <a href="#" class="text-decoration-none">الشروط والأحكام</a> و <a href="#" class="text-decoration-none">سياسة الخصوصية</a>
+                        </label>
+                    </div>
+                    
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="newsletter" name="newsletter">
+                        <label class="form-check-label" for="newsletter">
+                            أريد接收 النشرة الإخبارية والتحديثات
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-register">
+                        <i class="fas fa-user-plus me-2"></i>
+                        إنشاء الحساب
+                    </button>
+                </form>
+            </div>
+            
+            <div class="register-footer">
+                <p class="mb-0">
+                    لديك حساب بالفعل؟ 
+                    <a href="/login" class="text-decoration-none">تسجيل الدخول</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const registerForm = document.getElementById('registerForm');
+            const alertContainer = document.getElementById('alertContainer');
+            
+            // التحقق من تطابق كلمة المرور
+            const password = document.getElementById('password');
+            const confirmPassword = document.getElementById('confirmPassword');
+            
+            function validatePasswordMatch() {
+                if (password.value !== confirmPassword.value) {
+                    confirmPassword.setCustomValidity('كلمات المرور غير متطابقة');
+                } else {
+                    confirmPassword.setCustomValidity('');
+                }
+            }
+            
+            password.addEventListener('change', validatePasswordMatch);
+            confirmPassword.addEventListener('keyup', validatePasswordMatch);
+            
+            registerForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // التحقق من تطابق كلمة المرور
+                validatePasswordMatch();
+                
+                if (!registerForm.checkValidity()) {
+                    e.stopPropagation();
+                    registerForm.classList.add('was-validated');
+                    return;
+                }
+                
+                const formData = new FormData(registerForm);
+                const data = {
+                    firstName: formData.get('firstName'),
+                    lastName: formData.get('lastName'),
+                    username: formData.get('username'),
+                    email: formData.get('email'),
+                    phone: formData.get('phone'),
+                    role: formData.get('role'),
+                    password: formData.get('password'),
+                    confirmPassword: formData.get('confirmPassword'),
+                    terms: formData.get('terms') === 'on',
+                    newsletter: formData.get('newsletter') === 'on'
+                };
+                
+                // التحقق من تطابق كلمة المرور
+                if (data.password !== data.confirmPassword) {
+                    showAlert('كلمات المرور غير متطابقة', 'danger');
+                    return;
+                }
+                
+                // إظهار مؤشر التحميل
+                const submitButton = registerForm.querySelector('button[type="submit"]');
+                const originalText = submitButton.innerHTML;
+                submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>جاري إنشاء الحساب...';
+                submitButton.disabled = true;
+                
+                // إرسال طلب التسجيل
+                fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        showAlert('تم إنشاء الحساب بنجاح! جاري التوجيه إلى صفحة تسجيل الدخول...', 'success');
+                        setTimeout(() => {
+                            window.location.href = '/login';
+                        }, 2000);
+                    } else {
+                        showAlert(result.message || 'حدث خطأ في إنشاء الحساب', 'danger');
+                    }
+                })
+                .catch(error => {
+                    console.error('خطأ في إنشاء الحساب:', error);
+                    showAlert('حدث خطأ في الاتصال. حاول مرة أخرى.', 'danger');
+                })
+                .finally(() => {
+                    // إعادة زر التسجيل
+                    submitButton.innerHTML = originalText;
+                    submitButton.disabled = false;
+                });
+            });
+            
+            function showAlert(message, type) {
+                alertContainer.innerHTML = `
+                    <div class="alert alert-${type} alert-dismissible fade show">
+                        ${message}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>
