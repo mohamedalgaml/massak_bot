@@ -7,7 +7,6 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/style.css">
     <style>
         .login-container {
             min-height: 100vh;
@@ -48,11 +47,13 @@
             padding: 12px;
             font-weight: 600;
             width: 100%;
+            color: white;
         }
         
         .btn-login:hover {
             transform: translateY(-2px);
             box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+            color: white;
         }
         
         .login-footer {
@@ -82,10 +83,10 @@
                 
                 <form id="loginForm">
                     <div class="form-floating">
-                        <input type="text" class="form-control" id="username" name="username" placeholder="اسم المستخدم" required>
-                        <label for="username">
-                            <i class="fas fa-user me-2"></i>
-                            اسم المستخدم
+                        <input type="email" class="form-control" id="email" name="email" placeholder="البريد الإلكتروني" required>
+                        <label for="email">
+                            <i class="fas fa-envelope me-2"></i>
+                            البريد الإلكتروني
                         </label>
                     </div>
                     
@@ -113,8 +114,8 @@
             
             <div class="login-footer">
                 <p class="mb-0">
-                    ليس لديك حساب؟ 
-                    <a href="/register" class="text-decoration-none">إنشاء حساب جديد</a>
+                    نسيت كلمة المرور؟ 
+                    <a href="/forgot-password" class="text-decoration-none">استعادة كلمة المرور</a>
                 </p>
             </div>
         </div>
@@ -131,7 +132,7 @@
                 
                 const formData = new FormData(loginForm);
                 const data = {
-                    username: formData.get('username'),
+                    email: formData.get('email'),  // البريد الإلكتروني
                     password: formData.get('password'),
                     remember: formData.get('remember') === 'on'
                 };
@@ -158,7 +159,7 @@
                             window.location.href = '/dashboard';
                         }, 1500);
                     } else {
-                        showAlert(result.message || 'حدث خطأ في تسجيل الدخول', 'danger');
+                        showAlert(result.error || 'حدث خطأ في تسجيل الدخول', 'danger');
                     }
                 })
                 .catch(error => {
