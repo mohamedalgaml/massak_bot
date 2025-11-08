@@ -39,6 +39,7 @@ const settingsRoutes = require('./routes/settings');
 const statisticsRoutes = require('./routes/statistics');
 const notificationsRoutes = require('./routes/notifications');
 const backupRoutes = require('./routes/backup');
+const smartMatchesRoutes = require('./routes/smartMatches');
 const databaseService = require('./services/databaseService');
 const redisService = require('./services/redisService');
 const whatsappService = require('./services/whatsappService');
@@ -46,6 +47,8 @@ const telegramService = require('./services/telegramService');
 const aiService = require('./services/aiService');
 const automationService = require('./services/automationService');
 const notificationsService = require('./services/notificationsService');
+const smartMatchService = require('./services/smartMatchService');
+const smartMatchScheduler = require('./services/smartMatchScheduler');
 const logger = require('./utils/logger');
 
 const app = express();
@@ -150,6 +153,7 @@ app.use('/api/settings', settingsRoutes);
 app.use('/api/statistics', statisticsRoutes);
 app.use('/api/notifications', notificationsRoutes);
 app.use('/api/backup', backupRoutes);
+app.use('/api/smart-matches', smartMatchesRoutes);
 
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'views', 'index.html'));
@@ -188,7 +192,8 @@ app.get('/api/health', (req, res) => {
       whatsapp: whatsappService.isConnected(),
       telegram: telegramService.isConnected(),
       ai: aiService.isReady(),
-      automation: automationService.isRunning()
+      automation: automationService.isRunning(),
+      smartMatch: smartMatchScheduler.isRunning()
     }
   });
 });
@@ -234,6 +239,9 @@ async function initializeServices() {
 
     await notificationsService.initialize();
     logger.info('خدمة الإشعارات جاهزة');
+
+    await smartMatchScheduler.initialize();
+    logger.info('جدولة المطابقة الذكية تعمل');
 
     logger.info('جميع الخدمات تعمل بنجاح');
   } catch (error) {
@@ -284,6 +292,7 @@ const gracefulShutdown = () => {
   telegramService.stop();
   automationService.stop();
   notificationsService.stop();
+  smartMatchScheduler.stop();
 
   process.exit(0);
 };
