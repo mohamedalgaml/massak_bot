@@ -49,6 +49,8 @@ const automationService = require('./services/automationService');
 const notificationsService = require('./services/notificationsService');
 const smartMatchService = require('./services/smartMatchService');
 const smartMatchScheduler = require('./services/smartMatchScheduler');
+const permissionService = require('./services/permissionService');
+const authMiddleware = require('./middleware/auth');
 const logger = require('./utils/logger');
 
 const app = express();

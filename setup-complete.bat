@@ -1,101 +1,112 @@
 @echo off
-title إعداد نظام أتمتة العقارات - إعداد كامل
+chcp 65001 >nul
 color 0A
+title نظام أتمتة العقارات - إعداد شامل
 
-echo ==============================================
-echo     نظام أتمتة العقارات - إعداد شامل
-echo ==============================================
+echo ========================================
+echo   نظام أتمتة العقارات - إعداد شامل
+echo   Real Estate Automation System Setup
+echo ========================================
 echo.
 
-echo [1/6] فحص Node.js...
-node --version
-if %ERRORLEVEL% NEQ 0 (
+echo [1/8] فحص Node.js...
+node --version >nul 2>&1
+if %errorlevel% neq 0 (
     echo ❌ Node.js غير مثبت
-    echo قم بتثبيت Node.js من: https://nodejs.org
+    echo يرجى تحميل وتثبيت Node.js من: https://nodejs.org
+    echo الإصدار المطلوب: 18+ 
     pause
     exit /b 1
 )
 echo ✅ Node.js متوفر
-echo.
+node --version
 
-echo [2/6] تثبيت التبعيات...
-echo جاري تثبيت جميع الحزم المطلوبة...
-npm install --legacy-peer-deps
-if %ERRORLEVEL% NEQ 0 (
+echo.
+echo [2/8] فحص npm...
+npm --version >nul 2>&1
+if %errorlevel% neq 0 (
+    echo ❌ npm غير متوفر
+    pause
+    exit /b 1
+)
+echo ✅ npm متوفر
+npm --version
+
+echo.
+echo [3/8] تنظيف cache...
+npm cache clean --force >nul 2>&1
+echo ✅ تم تنظيف cache
+
+echo.
+echo [4/8] تثبيت التبعيات...
+echo جاري تثبيت التبعيات... هذا قد يستغرق عدة دقائق
+npm install --no-audit --no-fund --legacy-peer-deps
+if %errorlevel% neq 0 (
+    echo.
     echo ❌ فشل في تثبيت التبعيات
-    echo جاري المحاولة مع صلاحيات المدير...
-    npm install --force
-    if %ERRORLEVEL% NEQ 0 (
-        echo ❌ فشل نهائي في التثبيت
+    echo جاري المحاولة مع خيارات بديلة...
+    npm install --force --no-audit --no-fund
+    if %errorlevel% neq 0 (
+        echo ❌ فشل نهائي في تثبيت التبعيات
+        echo يرجى تشغيل الأمر يدوياً: npm install --force
         pause
         exit /b 1
     )
 )
 echo ✅ تم تثبيت التبعيات بنجاح
-echo.
 
-echo [3/6] فحص PostgreSQL...
-where psql
-if %ERRORLEVEL% NEQ 0 (
-    echo ❌ PostgreSQL غير مثبت
-    echo قم بتثبيت PostgreSQL من: https://www.postgresql.org/download/
+echo.
+echo [5/8] فحص قاعدة البيانات...
+echo إنشاء قاعدة البيانات...
+createdb realestate_automation 2>nul || echo قاعدة البيانات موجودة بالفعل
+echo ✅ قاعدة البيانات جاهزة
+
+echo.
+echo [6/8] إعداد الجداول...
+node scripts/setup-database.js
+if %errorlevel% neq 0 (
+    echo ❌ فشل في إعداد الجداول
+    echo يرجى التأكد من تشغيل PostgreSQL
     pause
     exit /b 1
 )
-echo ✅ PostgreSQL متوفر
-echo.
+echo ✅ تم إعداد الجداول بنجاح
 
-echo [4/6] إعداد قاعدة البيانات...
-echo جاري الاتصال بقاعدة البيانات...
-npm run setup-db
-if %ERRORLEVEL% NEQ 0 (
-    echo ⚠️  لم يتم إعداد قاعدة البيانات
-    echo تأكد من تشغيل PostgreSQL وتوفر كلمة المرور الصحيحة
-    echo يمكنك تشغيل الأمر يدوياً لاحقاً: npm run setup-db
-) else (
-    echo ✅ تم إعداد قاعدة البيانات بنجاح
-)
 echo.
-
-echo [5/6] فحص ملفات النظام...
-if exist ".env" (
-    echo ✅ ملف الإعدادات موجود
+echo [7/8] إضافة البيانات التجريبية...
+node scripts/seed-data.js
+if %errorlevel% neq 0 (
+    echo ⚠️ تحذير: فشل في إضافة البيانات التجريبية
 ) else (
-    echo ⚠️  ملف .env غير موجود - سيتم إنشاؤه من القالب
+    echo ✅ تم إضافة البيانات التجريبية
 )
 
-if exist "server.js" (
-    echo ✅ ملف الخادم موجود
-) else (
-    echo ❌ ملف server.js مفقود
-)
 echo.
-
-echo [6/6] اختبار النظام...
-echo جاري اختبار تحميل النظام...
-node -e "require('./server')" 2>nul
-if %ERRORLEVEL% EQU 0 (
+echo [8/8] التحقق من النظام...
+echo تشغيل اختبار سريع...
+node test-system.js
+if %errorlevel% neq 0 (
+    echo ⚠️ تحذير: فشل في الاختبار السريع
+) else (
     echo ✅ النظام يعمل بشكل صحيح
-) else (
-    echo ⚠️  قد تكون هناك مشاكل في الإعدادات
 )
-echo.
 
-echo ==============================================
-echo                 تم الانتهاء!
-echo ==============================================
 echo.
-echo خطوات التشغيل:
-echo 1. تأكد من تشغيل PostgreSQL
-echo 2. تأكد من صحة ملف .env
-echo 3. شغل: npm start
-echo أو انقر مرتين على: start-quick.bat
+echo ========================================
+echo           🎉 تم الإعداد بنجاح! 🎉
+echo ========================================
 echo.
-echo للوصول للوحة التحكم:
-echo http://localhost:3000
+echo بيانات الدخول التجريبية:
+echo   📧 admin@demo.com     كلمة المرور: admin123
+echo   📧 editor@demo.com    كلمة المرور: editor123
+echo   📧 author@demo.com    كلمة المرور: author123
+echo   📧 user@demo.com      كلمة المرور: user123
 echo.
-echo للاستفسارات، راجع الملفات:
-echo - READY_TO_RUN.md
-echo - WINDOWS_DETAILED_SETUP.md
+echo للبدء:
+echo   npm start           - تشغيل الخادم
+echo   npm run dev         - وضع التطوير
+echo   npm run start:win   - تشغيل Windows
+echo.
+echo لوحة التحكم: http://localhost:3000
 echo.
 pause

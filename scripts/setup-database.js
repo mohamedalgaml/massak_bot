@@ -44,7 +44,7 @@ async function setupDatabase() {
     });
 
     console.log(' قراءة مخطط قاعدة البيانات...');
-    const schemaPath = path.join(__dirname, '..', 'database', 'schema.sql');
+    const schemaPath = path.join(__dirname, '..', 'database', 'schema-with-permissions.sql');
     const schema = await fs.readFile(schemaPath, 'utf8');
 
     console.log(' تطبيق مخطط قاعدة البيانات...');
